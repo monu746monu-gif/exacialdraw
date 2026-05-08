@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Excalidraw AI Settings</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      background: #0b0b12;
+      color: #dcdcf0;
+      font-family: 'SF Mono','Fira Code','Cascadia Code','Consolas','Courier New',monospace;
+      font-size: 13px;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex; align-items: center; gap: 9px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(124,106,247,0.12), rgba(124,106,247,0.03));
+      border-bottom: 1px solid rgba(124,106,247,0.16);
+    }
+
+    .header svg { flex-shrink: 0; }
+
+    .header-text { display: flex; flex-direction: column; gap: 1px; }
+    .header-title { font-weight: 700; font-size: 13px; color: #e4e4f8; letter-spacing: 0.03em; }
+    .header-sub { font-size: 10px; color: #606080; letter-spacing: 0.04em; }
+
+    .body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .section-label {
+      font-size: 10.5px; color: #7070a0; text-transform: uppercase;
+      letter-spacing: 0.09em; font-weight: 700; margin-bottom: 6px;
+    }
+
+    .input-row { display: flex; gap: 8px; }
+
+    input[type="password"] {
+      flex: 1;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; color: #dcdcf0;
+      font-family: inherit; font-size: 12px;
+      padding: 9px 12px; outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    input[type="password"]:focus {
+      border-color: rgba(124,106,247,0.5);
+      box-shadow: 0 0 0 3px rgba(124,106,247,0.1);
+    }
+    input::placeholder { color: #404058; }
+
+    button.save {
+      background: linear-gradient(135deg, #7c6af7, #9d8cf7);
+      border: none; border-radius: 8px; color: #fff;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 9px 14px; cursor: pointer; white-space: nowrap;
+      transition: all 0.14s;
+    }
+    button.save:hover {
+      background: linear-gradient(135deg, #9d8cf7, #b5a8f8);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(124,106,247,0.35);
+    }
+
+    .hint { font-size: 11px; color: #505068; line-height: 1.65; }
+    .hint a { color: #7c6af7; text-decoration: none; }
+    .hint a:hover { text-decoration: underline; }
+
+    .status {
+      font-size: 11px; padding: 8px 12px; border-radius: 8px;
+      display: none;
+    }
+    .status.ok {
+      background: rgba(80,200,120,0.1);
+      border: 1px solid rgba(80,200,120,0.22);
+      color: #7dd69e; display: block;
+    }
+    .status.err {
+      background: rgba(247,100,90,0.1);
+      border: 1px solid rgba(247,100,90,0.22);
+      color: #f29090; display: block;
+    }
+
+    .divider { height: 1px; background: rgba(255,255,255,0.05); }
+
+    .info-block { display: flex; flex-direction: column; gap: 6px; }
+
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .info-key { color: #7070a0; font-size: 11px; }
+    .info-val { color: #a0a0c0; font-size: 11px; }
+
+    .open-btn {
+      width: 100%;
+      background: rgba(124,106,247,0.1);
+      border: 1px solid rgba(124,106,247,0.25);
+      border-radius: 8px; color: #a090e8;
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 9px; cursor: pointer;
+      transition: all 0.14s; letter-spacing: 0.03em;
+    }
+    .open-btn:hover {
+      background: rgba(124,106,247,0.2);
+      color: #c4b8ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#7c6af7" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M2 17L12 22L22 17" stroke="#7c6af7" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M2 12L12 17L22 12" stroke="#7c6af7" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <div class="header-text">
+      <div class="header-title">Excalidraw AI</div>
+      <div class="header-sub">AI diagram generator</div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- API Key -->
+    <div>
+      <div class="section-label">Anthropic API Key</div>
+      <div class="input-row">
+        <input type="password" id="key-input" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false"/>
+        <button class="save" id="save-btn">Save</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="hint">
+      Key is stored in Chrome sync storage and only sent to <code>api.anthropic.com</code>.<br/>
+      <a href="https://console.anthropic.com/api-keys" target="_blank">Get your API key →</a>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Info -->
+    <div class="info-block">
+      <div class="info-row">
+        <span class="info-key">Model</span>
+        <span class="info-val">claude-haiku-4-5</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Modes</span>
+        <span class="info-val">sticker · flowchart · ui · system</span>
+      </div>
+      <div class="info-row">
+        <span class="info-key">Works on</span>
+        <span class="info-val">excalidraw.com</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="open-btn" id="open-btn">Open Excalidraw →</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
